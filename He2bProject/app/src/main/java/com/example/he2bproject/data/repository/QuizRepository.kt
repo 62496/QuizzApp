@@ -1,10 +1,12 @@
 package com.example.he2bproject.data.repository
 
-import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.AssetManager
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.he2bproject.data.database.Converters
 import com.example.he2bproject.data.database.QuizDatabase
@@ -22,7 +24,6 @@ import com.example.he2bproject.data.Constants
 
 private val Context.dataStore by preferencesDataStore(name = Constants.GAME_PREFS_NAME)
 
-@SuppressLint("StaticFieldLeak")
 /**
  * Singleton Repository handling data operations for Quizzes and History.
  * It manages sources from Room Database and DataStore preferences.
@@ -31,10 +32,8 @@ object QuizRepository {
 
     private lateinit var database: QuizDatabase
 
-    // We keep a reference to Context for DataStore and Asset reading.
-    // Suppressed "StaticFieldLeak" because we strictly use applicationContext,
-    // which effectively lives as long as the application process anyway.
-    private lateinit var context: Context
+    private lateinit var dataStore: DataStore<Preferences>
+    private lateinit var assetManager: AssetManager
 
     // DataStore Keys
     private val KEY_QUIZ_ID = longPreferencesKey("saved_quiz_id")
@@ -47,16 +46,17 @@ object QuizRepository {
      * Should be called in the Application class or MainActivity onCreate.
      */
     fun initDatabase(context: Context) {
-        database = QuizDatabase.getInstance(context)
-        // Use applicationContext to avoid memory leaks related to Activity lifecycle
-        this.context = context.applicationContext
+        val appContext = context.applicationContext
+        database = QuizDatabase.getInstance(appContext)
+        dataStore = appContext.dataStore
+        assetManager = appContext.assets
     }
 
     /**
      * Saves the current game state to DataStore.
      */
     suspend fun saveGameSnapshot(quizId: Long, currentIndex: Int, score: Int, timeLeft: Int) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[KEY_QUIZ_ID] = quizId
             prefs[KEY_CURRENT_INDEX] = currentIndex
             prefs[KEY_SCORE] = score
@@ -68,7 +68,7 @@ object QuizRepository {
      * Clears any saved game state from DataStore.
      */
     suspend fun clearGameSnapshot() {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs.clear()
         }
     }
@@ -88,7 +88,7 @@ object QuizRepository {
      * Returns null if no valid game is saved.
      */
     suspend fun getGameSnapshot(): GameSnapshot? {
-        val prefs = context.dataStore.data.first()
+        val prefs = dataStore.data.first()
         val quizId = prefs[KEY_QUIZ_ID] ?: -1L
         if (quizId == -1L) return null
         return GameSnapshot(
@@ -104,7 +104,7 @@ object QuizRepository {
      * Emits null if no game is saved.
      */
     fun getGameSnapshotFlow(): Flow<GameSnapshot?> {
-        return context.dataStore.data.map { prefs ->
+        return dataStore.data.map { prefs ->
             val quizId = prefs[KEY_QUIZ_ID] ?: -1L
             if (quizId == -1L) null
             else GameSnapshot(
@@ -190,7 +190,7 @@ object QuizRepository {
      */
     private fun getJsonDataFromAsset(fileName: String): String? {
         return try {
-            context.assets.open(fileName).bufferedReader().use { it.readText() }
+            assetManager.open(fileName).bufferedReader().use { it.readText() }
         } catch (ioException: IOException) {
             ioException.printStackTrace()
             null

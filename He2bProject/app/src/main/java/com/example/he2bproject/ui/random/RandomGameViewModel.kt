@@ -2,6 +2,7 @@ package com.example.he2bproject.ui.random
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.he2bproject.R
 import com.example.he2bproject.data.model.QuestionEntity
 import com.example.he2bproject.network.trivia.TriviaService
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +28,8 @@ class RandomGameViewModel : ViewModel() {
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error = _error.asStateFlow()
+    private val _errorResId = MutableStateFlow<Int?>(null)
+    val errorResId = _errorResId.asStateFlow()
 
     /**
      * Updates the selected category filter. Null means "Any category".
@@ -53,7 +54,7 @@ class RandomGameViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 _isLoading.value = true
-                _error.value = null
+                _errorResId.value = null
 
                 val response = TriviaService.triviaClient.getQuestions(
                     amount = DEFAULT_QUESTION_AMOUNT,
@@ -64,7 +65,7 @@ class RandomGameViewModel : ViewModel() {
                 when (response.responseCode) {
                     0 -> {
                         if (response.results.isEmpty()) {
-                            _error.value = "No questions available."
+                            _errorResId.value = R.string.random_error_no_questions
                             return@launch
                         }
 
@@ -84,24 +85,24 @@ class RandomGameViewModel : ViewModel() {
                         onReady(questions)
                     }
 
-                    1 -> _error.value =
-                        "No questions found for these filters. Try different options."
+                    1 -> _errorResId.value =
+                        R.string.random_error_no_questions_for_filters
 
-                    2 -> _error.value =
-                        "Invalid request. Please change your filters."
+                    2 -> _errorResId.value =
+                        R.string.random_error_invalid_request
 
-                    3, 4 -> _error.value =
-                        "Session expired. Please try again."
+                    3, 4 -> _errorResId.value =
+                        R.string.random_error_session_expired
 
-                    5 -> _error.value =
-                        "Too many requests. Please wait a few seconds and try again."
+                    5 -> _errorResId.value =
+                        R.string.random_error_rate_limited
 
-                    else -> _error.value =
-                        "Unexpected error while loading questions."
+                    else -> _errorResId.value =
+                        R.string.random_error_unexpected
                 }
 
             }catch (e: Exception) {
-                    _error.value = "Unable to load questions. Check your internet connection."
+                    _errorResId.value = R.string.random_error_connection
             } finally {
                 _isLoading.value = false
             }
