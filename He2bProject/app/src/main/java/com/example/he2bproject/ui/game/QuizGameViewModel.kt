@@ -113,7 +113,7 @@ class QuizGameViewModel : ViewModel() {
     fun startRandomGame(questions: List<QuestionEntity>) {
         _gameMode.value = GameMode.RANDOM
         resetState()
-        _quiz.value = null // Pas de quiz local en mode random
+        _quiz.value = null // No local quiz in random mode
         _questions.value = questions
         startTimer()
     }

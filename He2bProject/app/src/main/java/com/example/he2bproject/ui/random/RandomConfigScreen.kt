@@ -36,7 +36,7 @@ fun RandomConfigScreen(
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val selectedDifficulty by viewModel.selectedDifficulty.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val error by viewModel.error.collectAsState()
+    val errorResId by viewModel.errorResId.collectAsState()
 
 
     Column(
@@ -96,10 +96,10 @@ fun RandomConfigScreen(
                 }
             }
         )
-        error?.let {
+        errorResId?.let { errorId ->
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = it,
+                text = stringResource(errorId),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium
             )

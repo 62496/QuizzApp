@@ -88,6 +88,13 @@
     <string name="random_quiz_title">Random Quiz</string>
     <string name="choose_pref_subtitle">Choose your preferences</string>
     <string name="start_random_quiz_btn">Start random quiz</string>
+    <string name="random_error_no_questions">No questions available.</string>
+    <string name="random_error_no_questions_for_filters">No questions found for these filters. Try different options.</string>
+    <string name="random_error_invalid_request">Invalid request. Please change your filters.</string>
+    <string name="random_error_session_expired">Session expired. Please try again.</string>
+    <string name="random_error_rate_limited">Too many requests. Please wait a few seconds and try again.</string>
+    <string name="random_error_unexpected">Unexpected error while loading questions.</string>
+    <string name="random_error_connection">Unable to load questions. Check your internet connection.</string>
 
     <!-- Quiz Game Screen -->
     <string name="question_progress_format">Question %1$d / %2$d</string>
